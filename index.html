@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>喵喵專注時光 MeowFocus 🐱</title>
+  <style>
+    :root {
+      --bg-cream: #FFF8EE;
+      --card-bg: #FFFFFF;
+      --border-ink: #5C4332;
+      --orange-main: #F49342;
+      --orange-light: #FFD4A8;
+      --coral-pink: #FF7E79;
+      --mint-green: #7BC9A6;
+      --sky-blue: #79B8F3;
+      --gold-yellow: #FFD15C;
+      --text-dark: #4A3525;
+      --text-muted: #8C7362;
+      --shadow-soft: 0 6px 0 #E6D5C3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: "Nunito", "PingFang TC", "Microsoft JhengHei", "Rounded Mplus 1c", sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(#F2E3D0 2px, transparent 2px);
+      background-size: 24px 24px;
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    /* 頂部狀態列 */
+    header {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 3px solid var(--border-ink);
+      border-radius: 24px;
+      padding: 12px 20px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--border-ink);
+      letter-spacing: 0.5px;
+    }
+
+    .brand span.badge {
+      background: var(--orange-light);
+      color: var(--border-ink);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 2px solid var(--border-ink);
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFF3E0;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 99px;
+      padding: 5px 14px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
+    .btn-icon {
+      background: #FFF;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--border-ink);
+      transition: transform 0.1s;
+    }
+
+    .btn-icon:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 var(--border-ink);
+    }
+
+    /* 主分頁切換 */
+    .nav-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: #FFF;
+      border: 3px solid var(--border-ink);
+      border-radius: 18px;
+      padding: 10px 22px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-ink);
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--orange-main);
+      color: #FFF;
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--border-ink);
+    }
+
+    /* 主內容區 */
+    main {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .view-section.game-active {
+      display: block;
+    }
+
+    @media (max-width: 740px) {
+      .view-section.active {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-ink);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 計時器區塊 */
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      background: #FFF8EE;
+      border: 2px solid var(--border-ink);
+      border-radius: 14px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-dark);
+      transition: 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--coral-pink);
+      color: #FFF;
+    }
+
+    .mode-btn.demo-btn {
+      border-style: dashed;
+      background: #F0F8FF;
+    }
+
+    .mode-btn.demo-btn.active {
+      background: var(--sky-blue);
+      color: #FFF;
+      border-style: solid;
+    }
+
+    .timer-ring-wrapper {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px 0 18px;
+    }
+
+    .timer-ring-svg {
+      transform: rotate(-90deg);
+      width: 220px;
+      height: 220px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: #F3E5D8;
+      stroke-width: 14;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: var(--orange-main);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 590.6;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.5s linear, stroke 0.3s;
+    }
+
+    .timer-display {
+      position: absolute;
+      text-align: center;
+    }
+
+    .time-text {
+      font-size: 2.75rem;
+      font-weight: 900;
+      color: var(--border-ink);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--mint-green);
+      color: var(--border-ink);
+      border: 3px solid var(--border-ink);
+      border-radius: 18px;
+      padding: 12px 28px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-ink);
+      transition: transform 0.1s;
+    }
+
+    .btn-primary.running {
+      background: var(--gold-yellow);
+    }
+
+    .btn-secondary {
+      background: #F5EBE0;
+      color: var(--border-ink);
+      border: 3px solid var(--border-ink);
+      border-radius: 18px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-ink);
+      transition: transform 0.1s;
+    }
+
+    .btn-primary:active, .btn-secondary:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--border-ink);
+    }
+
+    /* 貓咪互動舞台 */
+    .cat-stage {
+      width: 100%;
+      background: linear-gradient(180deg, #FFF5E6 0%, #FFE8CC 100%);
+      border: 2.5px solid var(--border-ink);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .speech-bubble {
+      background: #FFF;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 16px;
+      padding: 6px 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      position: relative;
+      box-shadow: 0 3px 0 rgba(92,67,50,0.15);
+      text-align: center;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 8px 0;
+      border-style: solid;
+      border-color: var(--border-ink) transparent transparent;
+    }
+
+    #cat-svg {
+      width: 210px;
+      height: 195px;
+      transition: transform 0.15s;
+    }
+
+    .cat-stage:active #cat-svg {
+      transform: scale(0.96);
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.03); }
+    }
+
+    @keyframes wagTail {
+      0%, 100% { transform: rotate(-6deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.3); }
+    }
+
+    .cat-body-group {
+      transform-origin: 110px 175px;
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    .cat-tail {
+      transform-origin: 155px 155px;
+      animation: wagTail 2.4s ease-in-out infinite;
+    }
+
+    .heart-particle {
+      position: absolute;
+      font-size: 1.4rem;
+      pointer-events: none;
+      animation: floatUp 0.9s ease-out forwards;
+    }
+
+    .cat-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* 換裝商店 */
+    .wardrobe-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .item-card {
+      background: #FFFDF9;
+      border: 2.5px solid var(--border-ink);
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .item-card:hover {
+      background: #FFF3E0;
+    }
+
+    .item-card.equipped {
+      background: #E3F9E5;
+      border-color: #2E8B57;
+    }
+
+    .item-emoji {
+      font-size: 1.4rem;
+    }
+
+    .item-name {
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .item-price {
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--gold-yellow);
+      padding: 2px 8px;
+      border-radius: 99px;
+      border: 1.5px solid var(--border-ink);
+    }
+
+    .item-price.owned {
+      background: #E8E8E8;
+    }
+
+    /* 小遊戲畫布區塊 */
+    .game-container {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .game-hud {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      max-width: 560px;
+      height: 360px;
+      background: linear-gradient(180deg, #E8F6FF 0%, #FFF8EE 85%, #E6C79C 85%, #D9B382 100%);
+      border: 3px solid var(--border-ink);
+      border-radius: 22px;
+      display: block;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    .game-overlay {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    /* 提示 Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--border-ink);
+      color: #FFF;
+      padding: 10px 22px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部狀態列 -->
+  <header>
+    <div class="brand">
+      <span style="font-size: 1.7rem;">🐱</span>
+      <h1>喵喵專注時光</h1>
+      <span class="badge">MeowFocus</span>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-pill" title="完成專注或小遊戲獲得">
+        <span>🐟</span>
+        <span id="fish-count">30</span>
+      </div>
+      <div class="stat-pill" title="累計專注分鐘數">
+        <span>⏱️</span>
+        <span><span id="focus-mins">0</span> 分鐘</span>
+      </div>
+      <div class="stat-pill" title="摸摸橘白貓增加親密度">
+        <span>❤️</span>
+        <span>Lv.<span id="love-level">1</span></span>
+      </div>
+      <button class="btn-icon" id="sound-toggle" title="切換音效">🔊</button>
+    </div>
+  </header>
+
+  <!-- 分頁切換 -->
+  <nav class="nav-tabs">
+    <button class="tab-btn active" data-tab="focus">🍅 專注與養貓</button>
+    <button class="tab-btn" data-tab="game">🎮 接住小魚乾</button>
+  </nav>
+
+  <main>
+    <!-- 分頁 1：專注計時器 + 橘白貓互動 -->
+    <section id="tab-focus" class="view-section active">
+      <!-- 左側：計時器 -->
+      <div class="card">
+        <div class="card-title">⏳ 專注計時器</div>
+        <div class="mode-group">
+          <button class="mode-btn active" data-mins="25" data-mode="focus">專注 25m</button>
+          <button class="mode-btn" data-mins="5" data-mode="short">短休 5m</button>
+          <button class="mode-btn" data-mins="15" data-mode="long">長休 15m</button>
+          <button class="mode-btn demo-btn" data-secs="10" data-mode="demo">⚡ 測試 10s</button>
+        </div>
+
+        <div class="timer-ring-wrapper">
+          <svg class="timer-ring-svg" viewBox="0 0 220 220">
+            <circle class="ring-bg" cx="110" cy="110" r="94"></circle>
+            <circle class="ring-progress" id="ring-progress" cx="110" cy="110" r="94"></circle>
+          </svg>
+          <div class="timer-display">
+            <div class="time-text" id="time-text">25:00</div>
+            <div class="status-label" id="status-label">準備開始專注喵！</div>
+          </div>
+        </div>
+
+        <div class="timer-controls">
+          <button class="btn-primary" id="start-pause-btn">▶ 開始專注</button>
+          <button class="btn-secondary" id="reset-btn">↻ 重置</button>
+        </div>
+      </div>
+
+      <!-- 右側：橘白貓與換裝 -->
+      <div class="card">
+        <div class="card-title">🐾 夥伴：橘白貓「阿橘」</div>
+        <div class="cat-stage" id="cat-stage" title="點我摸摸阿橘！">
+          <div class="speech-bubble" id="cat-speech">今天也要一起加油喵～</div>
+
+          <!-- 手繪感橘白貓 SVG -->
+          <svg id="cat-svg" viewBox="0 0 220 200">
+            <!-- 尾巴 -->
+            <path class="cat-tail" d="M152 152 Q192 135 186 105 Q182 92 172 98 Q164 104 170 116 Q173 130 148 142 Z"
+                  fill="#F49342" stroke="#5C4332" stroke-width="3.5" stroke-linejoin="round"/>
+
+            <g class="cat-body-group">
+              <!-- 身體（白底 + 橘色背斑） -->
+              <path d="M62 176 C58 135 72 110 110 110 C148 110 162 135 158 176 Z"
+                    fill="#FFFFFF" stroke="#5C4332" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- 身體右側橘色花紋 -->
+              <path d="M126 113 C149 118 160 140 158 170 C142 168 132 152 135 135 C137 125 130 118 126 113 Z"
+                    fill="#F49342"/>
+
+              <!-- 左耳與右耳 -->
+              <path d="M64 74 L55 34 L92 54 Z" fill="#F49342" stroke="#5C4332" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M68 67 L63 44 L84 56 Z" fill="#FFB7B2"/>
+              <path d="M156 74 L165 34 L128 54 Z" fill="#F49342" stroke="#5C4332" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M152 67 L157 44 L136 56 Z" fill="#FFB7B2"/>
+
+              <!-- 頭部（白底） -->
+              <ellipse cx="110" cy="84" rx="52" ry="42" fill="#FFFFFF" stroke="#5C4332" stroke-width="3.5"/>
+
+              <!-- 橘白貓經典八字瀏海花紋 -->
+              <path d="M62 72 C65 50 88 42 110 42 L110 66 C94 64 78 72 62 82 Z" fill="#F49342"/>
+              <path d="M158 72 C155 50 132 42 110 42 L110 66 C126 64 142 72 158 82 Z" fill="#F49342"/>
+              <!-- 頭頂描邊重繪保持線條清晰 -->
+              <ellipse cx="110" cy="84" rx="52" ry="42" fill="none" stroke="#5C4332" stroke-width="3.5"/>
+
+              <!-- 腮紅 -->
+              <ellipse cx="76" cy="94" rx="8" ry="4.5" fill="#FF9E99" opacity="0.75"/>
+              <ellipse cx="144" cy="94" rx="8" ry="4.5" fill="#FF9E99" opacity="0.75"/>
+
+              <!-- 眼睛：一般狀態 -->
+              <g id="eyes-normal">
+                <circle cx="88" cy="84" r="5.5" fill="#5C4332"/>
+                <circle cx="86.5" cy="82" r="2" fill="#FFF"/>
+                <circle cx="132" cy="84" r="5.5" fill="#5C4332"/>
+                <circle cx="130.5" cy="82" r="2" fill="#FFF"/>
+              </g>
+
+              <!-- 眼睛：開心瞇眼狀態（摸摸時） -->
+              <g id="eyes-happy" style="display: none;">
+                <path d="M80 86 Q88 76 96 86" fill="none" stroke="#5C4332" stroke-width="3.5" stroke-linecap="round"/>
+                <path d="M124 86 Q132 76 140 86" fill="none" stroke="#5C4332" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- 專注眼鏡（計時進行中自動戴上） -->
+              <g id="focus-glasses" style="display: none;">
+                <circle cx="88" cy="84" r="13" fill="rgba(255,255,255,0.35)" stroke="#5C4332" stroke-width="2.8"/>
+                <circle cx="132" cy="84" r="13" fill="rgba(255,255,255,0.35)" stroke="#5C4332" stroke-width="2.8"/>
+                <line x1="101" y1="84" x2="119" y2="84" stroke="#5C4332" stroke-width="2.8"/>
+              </g>
+
+              <!-- 鼻子與嘴巴 -->
+              <polygon points="106,91 114,91 110,96" fill="#FF7E79"/>
+              <path d="M101 99 Q105.5 104 110 99 Q114.5 104 119 99" fill="none" stroke="#5C4332" stroke-width="2.8" stroke-linecap="round"/>
+
+              <!-- 鬍鬚 -->
+              <line x1="52" y1="84" x2="68" y2="87" stroke="#5C4332" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="52" y1="93" x2="68" y2="93" stroke="#5C4332" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="168" y1="84" x2="152" y2="87" stroke="#5C4332" stroke-width="2.2" stroke-linecap="round"/>
+              <line x1="168" y1="93" x2="152" y2="93" stroke="#5C4332" stroke-width="2.2" stroke-linecap="round"/>
+
+              <!-- 前腳 -->
+              <ellipse cx="92" cy="172" rx="11" ry="8" fill="#FFFFFF" stroke="#5C4332" stroke-width="3"/>
+              <ellipse cx="128" cy="172" rx="11" ry="8" fill="#FFFFFF" stroke="#5C4332" stroke-width="3"/>
+
+              <!-- 可穿戴配件圖層 -->
+              <!-- 1. 蝴蝶結 -->
+              <g id="acc-bow" style="display: none;">
+                <polygon points="110,115 94,106 94,124" fill="#FF5E7E" stroke="#5C4332" stroke-width="2.5" stroke-linejoin="round"/>
+                <polygon points="110,115 126,106 126,124" fill="#FF5E7E" stroke="#5C4332" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="110" cy="115" r="5" fill="#FFD15C" stroke="#5C4332" stroke-width="2.5"/>
+              </g>
+
+              <!-- 2. 小皇冠 -->
+              <g id="acc-crown" style="display: none;">
+                <polygon points="92,43 96,24 104,35 110,20 116,35 124,24 128,43"
+                         fill="#FFD15C" stroke="#5C4332" stroke-width="2.5" stroke-linejoin="round"/>
+              </g>
+
+              <!-- 3. 魔法師帽 -->
+              <g id="acc-wizard" style="display: none;">
+                <ellipse cx="110" cy="44" rx="34" ry="7" fill="#6C5CE7" stroke="#5C4332" stroke-width="2.5"/>
+                <path d="M88 43 L112 10 L132 43 Z" fill="#6C5CE7" stroke="#5C4332" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="110" cy="28" r="3" fill="#FFD15C"/>
+              </g>
+
+              <!-- 4. 酷酷墨鏡 -->
+              <g id="acc-sunglasses" style="display: none;">
+                <rect x="73" y="75" width="30" height="16" rx="5" fill="#2D3436" stroke="#5C4332" stroke-width="2.5"/>
+                <rect x="117" y="75" width="30" height="16" rx="5" fill="#2D3436" stroke="#5C4332" stroke-width="2.5"/>
+                <line x1="103" y1="81" x2="117" y2="81" stroke="#5C4332" stroke-width="3"/>
+              </g>
+
+              <!-- 5. 葉子頭飾 -->
+              <g id="acc-leaf" style="display: none;">
+                <path d="M110 43 Q110 28 114 25" fill="none" stroke="#5C4332" stroke-width="3" stroke-linecap="round"/>
+                <path d="M112 31 Q128 20 132 32 Q122 38 112 31 Z" fill="#7BC9A6" stroke="#5C4332" stroke-width="2.5"/>
+              </g>
+            </g>
+          </svg>
+
+          <div class="cat-hint">👆 點擊阿橘可以摸摸牠喔！</div>
+        </div>
+
+        <!-- 小魚乾換裝商店 -->
+        <div class="wardrobe-grid" id="wardrobe-grid"></div>
+      </div>
+    </section>
+
+    <!-- 分頁 2：休憩小遊戲 -->
+    <section id="tab-game" class="view-section">
+      <div class="card">
+        <div class="card-title">🎮 休憩小遊戲：接住小魚乾</div>
+        <div class="game-container">
+          <div class="game-hud">
+            <span>生命：<span id="game-lives">❤️❤️❤️</span></span>
+            <span>得分：<span id="game-score">0</span></span>
+            <span>最高紀錄：<span id="game-best">0</span></span>
+          </div>
+          <canvas id="gameCanvas" width="560" height="360"></canvas>
+          <div class="game-overlay">
+            <p style="font-size: 0.88rem; color: var(--text-muted); font-weight: 700;">
+              操作方式：移動滑鼠、手指拖曳，或按鍵盤 ⬅️ ➡️ 方向鍵接住小魚乾，躲開小黃瓜！
+            </p>
+            <button class="btn-primary" id="start-game-btn">▶ 開始遊戲</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">獲得 10 條小魚乾！</div>
+
+  <script>
+    // ========= 1. 狀態與存檔系統 =========
+    const DEFAULT_STATE = {
+      fish: 30,
+      focusMins: 0,
+      loveExp: 0,
+      ownedItems: [],
+      equippedItem: null,
+      gameBest: 0
+    };
+
+    let state = JSON.parse(localStorage.getItem("meowFocusState")) || { ...DEFAULT_STATE };
+
+    function saveState() {
+      localStorage.setItem("meowFocusState", JSON.stringify(state));
+      renderHeaderStats();
+      renderWardrobe();
+      renderCatAccessory();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // ========= 2. Web Audio API 音效合成器 =========
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === "meow") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.32);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === "finish") {
+        // 歡樂三和弦提示音
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "sine";
+          o.frequency.value = freq;
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          g.gain.setValueAtTime(0.15, now + idx * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.4);
+          o.start(now + idx * 0.12);
+          o.stop(now + idx * 0.12 + 0.42);
+        });
+      } else if (type === "catch") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(990, now + 0.1);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else if (type === "hit") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.2);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      }
+    }
+
+    document.getElementById("sound-toggle").addEventListener("click", (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? "🔊" : "🔇";
+      showToast(soundEnabled ? "音效已開啟 🔊" : "音效已靜音 🔇");
+    });
+
+    // ========= 3. 頂部數據與分頁切換 =========
+    function renderHeaderStats() {
+      document.getElementById("fish-count").textContent = state.fish;
+      document.getElementById("focus-mins").textContent = state.focusMins;
+      const level = Math.floor(state.loveExp / 10) + 1;
+      document.getElementById("love-level").textContent = level;
+      document.getElementById("game-best").textContent = state.gameBest;
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        const focusSec = document.getElementById("tab-focus");
+        const gameSec = document.getElementById("tab-game");
+        if (target === "focus") {
+          focusSec.classList.add("active");
+          gameSec.classList.remove("game-active");
+          stopMiniGame();
+        } else {
+          focusSec.classList.remove("active");
+          gameSec.classList.add("game-active");
+          drawGameIdle();
+        }
+      });
+    });
+
+    // ========= 4. 番茄鐘專注計時器 =========
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 94; // ~590.6
+    let currentMode = "focus";
+    let totalSeconds = 25 * 60;
+    let remainingSeconds = totalSeconds;
+    let timerInterval = null;
+    let isRunning = false;
+
+    const timeTextEl = document.getElementById("time-text");
+    const statusLabelEl = document.getElementById("status-label");
+    const ringEl = document.getElementById("ring-progress");
+    const startPauseBtn = document.getElementById("start-pause-btn");
+
+    function updateTimerUI() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      const formatted = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      timeTextEl.textContent = formatted;
+      document.title = isRunning ? `(${formatted}) 喵喵專注時光` : "喵喵專注時光 MeowFocus 🐱";
+
+      const progress = remainingSeconds / totalSeconds;
+      ringEl.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+    }
+
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pauseTimer();
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+
+        if (btn.dataset.secs) {
+          totalSeconds = parseInt(btn.dataset.secs, 10);
+        } else {
+          totalSeconds = parseInt(btn.dataset.mins, 10) * 60;
+        }
+        remainingSeconds = totalSeconds;
+
+        ringEl.style.stroke = currentMode === "short" || currentMode === "long" ? "#7BC9A6" : "#F49342";
+        statusLabelEl.textContent = currentMode === "short" || currentMode === "long" ? "休息時間，放鬆一下喵～" : "準備開始專注喵！";
+        updateTimerUI();
+      });
+    });
+
+    function startTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      startPauseBtn.textContent = "⏸ 暫停計時";
+      startPauseBtn.classList.add("running");
+      statusLabelEl.textContent = currentMode === "short" || currentMode === "long" ? "阿橘正在陪你休息..." : "阿橘戴上眼鏡陪你專注中！";
+      document.getElementById("focus-glasses").style.display = currentMode === "focus" || currentMode === "demo" ? "block" : "none";
+      document.getElementById("cat-speech").textContent = currentMode === "short" || currentMode === "long" ? "伸個懶腰喝口水吧喵～" : "噓～我們一起認真衝刺！";
+
+      timerInterval = setInterval(() => {
+        remainingSeconds--;
+        updateTimerUI();
+
+        if (remainingSeconds <= 0) {
+          completeTimer();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      startPauseBtn.textContent = "▶ 繼續專注";
+      startPauseBtn.classList.remove("running");
+      document.getElementById("focus-glasses").style.display = "none";
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      startPauseBtn.textContent = "▶ 開始專注";
+      remainingSeconds = totalSeconds;
+      statusLabelEl.textContent = "準備開始專注喵！";
+      document.getElementById("cat-speech").textContent = "隨時準備好陪你開始喵！";
+      updateTimerUI();
+    }
+
+    function completeTimer() {
+      pauseTimer();
+      startPauseBtn.textContent = "▶ 開始專注";
+      playSound("finish");
+
+      if (currentMode === "focus" || currentMode === "demo") {
+        const earnedMins = currentMode === "demo" ? 1 : Math.round(totalSeconds / 60);
+        const earnedFish = currentMode === "demo" ? 15 : 25;
+        state.focusMins += earnedMins;
+        state.fish += earnedFish;
+        saveState();
+        statusLabelEl.textContent = "🎉 專注完成！太棒了！";
+        document.getElementById("cat-speech").textContent = `好厲害！送你 ${earnedFish} 條小魚乾喵！`;
+        showToast(`🎉 完成任務！獲得 ${earnedFish} 條小魚乾！`);
+      } else {
+        statusLabelEl.textContent = "☕ 休息結束，準備出發！";
+        document.getElementById("cat-speech").textContent = "充飽電了嗎？繼續加油喵！";
+        showToast("☕ 休息結束！");
+      }
+
+      remainingSeconds = totalSeconds;
+      updateTimerUI();
+    }
+
+    startPauseBtn.addEventListener("click", () => {
+      if (isRunning) pauseTimer();
+      else startTimer();
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", resetTimer);
+
+    // ========= 5. 橘白貓撫摸互動與配件商店 =========
+    const CAT_LINES = [
+      "呼嚕呼嚕～好舒服喵 ❤️",
+      "最喜歡跟你待在一起了！",
+      "再多摸兩下嘛喵～",
+      "專注完記得餵我吃小魚乾喔！",
+      "今天表現一百分喵！"
+    ];
+
+    let happyTimeout = null;
+    document.getElementById("cat-stage").addEventListener("click", (e) => {
+      playSound("meow");
+      state.loveExp += 1;
+      saveState();
+
+      // 切換開心瞇眼表情
+      document.getElementById("eyes-normal").style.display = "none";
+      document.getElementById("eyes-happy").style.display = "block";
+      clearTimeout(happyTimeout);
+      happyTimeout = setTimeout(() => {
+        document.getElementById("eyes-normal").style.display = "block";
+        document.getElementById("eyes-happy").style.display = "none";
+      }, 900);
+
+      // 隨機對話
+      const line = CAT_LINES[Math.floor(Math.random() * CAT_LINES.length)];
+      document.getElementById("cat-speech").textContent = line;
+
+      // 冒出愛心粒子
+      const stage = document.getElementById("cat-stage");
+      const rect = stage.getBoundingClientRect();
+      const heart = document.createElement("div");
+      heart.className = "heart-particle";
+      heart.textContent = ["❤️", "🧡", "✨", "🐾"][Math.floor(Math.random() * 4)];
+      heart.style.left = `${(e.clientX ? e.clientX - rect.left : 140) - 10}px`;
+      heart.style.top = `${(e.clientY ? e.clientY - rect.top : 100) - 10}px`;
+      stage.appendChild(heart);
+      setTimeout(() => heart.remove(), 900);
+    });
+
+    const SHOP_ITEMS = [
+      { id: "acc-leaf", name: "小嫩葉", emoji: "🌱", price: 15 },
+      { id: "acc-bow", name: "珊瑚蝴蝶結", emoji: "🎀", price: 25 },
+      { id: "acc-sunglasses", name: "酷酷墨鏡", emoji: "🕶️", price: 40 },
+      { id: "acc-crown", name: "黃金小皇冠", emoji: "👑", price: 60 },
+      { id: "acc-wizard", name: "魔法師帽", emoji: "🧙", price: 80 }
+    ];
+
+    function renderCatAccessory() {
+      SHOP_ITEMS.forEach((item) => {
+        const el = document.getElementById(item.id);
+        if (el) el.style.display = state.equippedItem === item.id ? "block" : "none";
+      });
+    }
+
+    function renderWardrobe() {
+      const grid = document.getElementById("wardrobe-grid");
+      grid.innerHTML = "";
+      SHOP_ITEMS.forEach((item) => {
+        const isOwned = state.ownedItems.includes(item.id);
+        const isEquipped = state.equippedItem === item.id;
+
+        const card = document.createElement("div");
+        card.className = `item-card ${isEquipped ? "equipped" : ""}`;
+        card.innerHTML = `
+          <div class="item-emoji">${item.emoji}</div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-price ${isOwned ? "owned" : ""}">
+            ${isEquipped ? "穿戴中" : isOwned ? "點擊穿戴" : `🐟 ${item.price}`}
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (isOwned) {
+            state.equippedItem = isEquipped ? null : item.id;
+            playSound("catch");
+            saveState();
+          } else {
+            if (state.fish >= item.price) {
+              state.fish -= item.price;
+              state.ownedItems.push(item.id);
+              state.equippedItem = item.id;
+              playSound("finish");
+              saveState();
+              showToast(`🎉 解鎖並穿戴了「${item.name}」！`);
+            } else {
+              playSound("hit");
+              showToast(`小魚乾不夠喔！還差 ${item.price - state.fish} 條 🐟`);
+            }
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // ========= 6. 《接住小魚乾》Canvas 互動小遊戲 =========
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    let gameRunning = false;
+    let gameAnimId = null;
+    let gameScore = 0;
+    let gameLives = 3;
+    let playerX = canvas.width / 2;
+    let fallingItems = [];
+    let spawnTimer = 0;
+    const keys = { left: false, right: false };
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
+    });
+
+    function movePlayerFromClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const x = (clientX - rect.left) * scaleX;
+      playerX = Math.max(36, Math.min(canvas.width - 36, x));
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (gameRunning) movePlayerFromClientX(e.clientX);
+    });
+    canvas.addEventListener("touchmove", (e) => {
+      if (gameRunning && e.touches[0]) {
+        movePlayerFromClientX(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    function drawMiniCat(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      // 耳朵
+      ctx.fillStyle = "#F49342";
+      ctx.strokeStyle = "#5C4332";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-24, -10); ctx.lineTo(-28, -32); ctx.lineTo(-8, -22); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(24, -10); ctx.lineTo(28, -32); ctx.lineTo(8, -22); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // 頭（白底 + 橘斑）
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 28, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#F49342";
+      ctx.beginPath();
+      ctx.arc(-12, -10, 11, 0, Math.PI * 2);
+      ctx.arc(12, -10, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 眼睛與嘴巴
+      ctx.fillStyle = "#5C4332";
+      ctx.beginPath();
+      ctx.arc(-10, 2, 3, 0, Math.PI * 2);
+      ctx.arc(10, 2, 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#FF7E79";
+      ctx.beginPath();
+      ctx.arc(0, 6, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGameIdle() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawMiniCat(canvas.width / 2, 305);
+      ctx.fillStyle = "#5C4332";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("點擊下方「開始遊戲」接住小魚乾！", canvas.width / 2, 160);
+    }
+
+    function startMiniGame() {
+      gameRunning = true;
+      gameScore = 0;
+      gameLives = 3;
+      fallingItems = [];
+      spawnTimer = 0;
+      playerX = canvas.width / 2;
+      updateGameHUD();
+      document.getElementById("start-game-btn").textContent = "遊戲進行中...";
+      document.getElementById("start-game-btn").disabled = true;
+      gameLoop();
+    }
+
+    function stopMiniGame() {
+      gameRunning = false;
+      cancelAnimationFrame(gameAnimId);
+      const btn = document.getElementById("start-game-btn");
+      btn.textContent = "▶ 再玩一次";
+      btn.disabled = false;
+    }
+
+    function updateGameHUD() {
+      document.getElementById("game-score").textContent = gameScore;
+      document.getElementById("game-lives").textContent = "❤️".repeat(Math.max(0, gameLives));
+    }
+
+    function gameLoop() {
+      if (!gameRunning) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 鍵盤移動
+      if (keys.left) playerX = Math.max(36, playerX - 7);
+      if (keys.right) playerX = Math.min(canvas.width - 36, playerX + 7);
+
+      // 生成掉落物
+      spawnTimer++;
+      if (spawnTimer % 36 === 0) {
+        const rand = Math.random();
+        let type = "fish"; // +10
+        if (rand > 0.78) type = "cucumber"; // -1 life
+        else if (rand > 0.62) type = "golden"; // +30
+
+        fallingItems.push({
+          x: 30 + Math.random() * (canvas.width - 60),
+          y: -20,
+          speed: 3.2 + Math.random() * 2 + Math.min(3, gameScore / 150),
+          type
+        });
+      }
+
+      // 更新與繪製掉落物
+      ctx.font = "28px sans-serif";
+      ctx.textAlign = "center";
+
+      for (let i = fallingItems.length - 1; i >= 0; i--) {
+        const item = fallingItems[i];
+        item.y += item.speed;
+
+        const emoji = item.type === "fish" ? "🐟" : item.type === "golden" ? "🐠" : "🥒";
+        ctx.fillText(emoji, item.x, item.y);
+
+        // 碰撞偵測
+        if (Math.abs(item.x - playerX) < 34 && Math.abs(item.y - 300) < 28) {
+          if (item.type === "fish") {
+            gameScore += 10;
+            playSound("catch");
+          } else if (item.type === "golden") {
+            gameScore += 30;
+            playSound("catch");
+          } else {
+            gameLives -= 1;
+            playSound("hit");
+          }
+          fallingItems.splice(i, 1);
+          updateGameHUD();
+
+          if (gameLives <= 0) {
+            endMiniGame();
+            return;
+          }
+          continue;
+        }
+
+        if (item.y > canvas.height + 20) {
+          fallingItems.splice(i, 1);
+        }
+      }
+
+      drawMiniCat(playerX, 305);
+      gameAnimId = requestAnimationFrame(gameLoop);
+    }
+
+    function endMiniGame() {
+      stopMiniGame();
+      const rewardFish = Math.max(2, Math.floor(gameScore / 10));
+      state.fish += rewardFish;
+      if (gameScore > state.gameBest) state.gameBest = gameScore;
+      saveState();
+
+      ctx.fillStyle = "rgba(255, 248, 238, 0.88)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#5C4332";
+      ctx.font = "bold 26px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`遊戲結束！總分：${gameScore}`, canvas.width / 2, 150);
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText(`阿橘幫你把分數換成了 ${rewardFish} 條小魚乾 🐟！`, canvas.width / 2, 190);
+      showToast(`🎮 遊戲結算：獲得 ${rewardFish} 條小魚乾！`);
+    }
+
+    document.getElementById("start-game-btn").addEventListener("click", startMiniGame);
+
+    // 初始化頁面
+    renderHeaderStats();
+    renderWardrobe();
+    renderCatAccessory();
+    updateTimerUI();
+  </script>
+</body>
+</html>
